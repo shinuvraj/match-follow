@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather & Climate Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0f1e;
+  --surface: #111827;
+  --surface2: #1a2436;
+  --border: rgba(99,179,237,0.15);
+  --accent: #63b3ed;
+  --accent2: #4fd1c5;
+  --accent3: #f6ad55;
+  --green: #68d391;
+  --red: #fc8181;
+  --orange: #f6ad55;
+  --text: #e2e8f0;
+  --muted: #718096;
+  --display: 'Syne', sans-serif;
+  --body: 'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+body::before{
+  content:'';
+  position:fixed;
+  top:-40%;left:-20%;
+  width:60%;height:80%;
+  background:radial-gradient(ellipse,rgba(99,179,237,0.06) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+body::after{
+  content:'';
+  position:fixed;
+  bottom:-30%;right:-10%;
+  width:50%;height:60%;
+  background:radial-gradient(ellipse,rgba(79,209,197,0.05) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* START SCREEN */
+#start-screen{
+  position:relative;z-index:1;
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:2rem;text-align:center;
+}
+.logo-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(99,179,237,0.1);
+  border:1px solid rgba(99,179,237,0.25);
+  border-radius:100px;
+  padding:6px 16px;
+  font-size:12px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--accent);font-family:var(--display);font-weight:600;
+  margin-bottom:2rem;
+  animation:fadeDown 0.6s ease both;
+}
+.start-title{
+  font-family:var(--display);
+  font-size:clamp(2.5rem,7vw,5rem);
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-0.02em;
+  margin-bottom:1rem;
+  animation:fadeDown 0.7s ease 0.1s both;
+}
+.start-title span{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.start-sub{
+  font-size:1rem;color:var(--muted);max-width:480px;line-height:1.7;
+  margin-bottom:2.5rem;animation:fadeDown 0.7s ease 0.2s both;
+}
+.stats-row{
+  display:flex;gap:1.5rem;justify-content:center;flex-wrap:wrap;
+  margin-bottom:3rem;animation:fadeDown 0.7s ease 0.3s both;
+}
+.stat-chip{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1rem 1.5rem;
+  text-align:center;min-width:100px;
+}
+.stat-chip .val{
+  font-family:var(--display);font-size:1.75rem;font-weight:700;
+  color:var(--accent);display:block;
+}
+.stat-chip .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-top:2px}
+.start-btn{
+  font-family:var(--display);font-size:1rem;font-weight:700;
+  letter-spacing:0.05em;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#0a0f1e;border:none;
+  padding:1rem 3rem;border-radius:100px;
+  cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;
+  box-shadow:0 0 30px rgba(99,179,237,0.3);
+  animation:fadeDown 0.7s ease 0.4s both;
+}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 8px 40px rgba(99,179,237,0.5)}
+.start-btn:active{transform:translateY(0)}
+
+/* QUIZ SCREEN */
+#quiz-screen{
+  display:none;position:relative;z-index:1;
+  min-height:100vh;padding:1.5rem;
+  max-width:720px;margin:0 auto;
+}
+.quiz-header{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:1.25rem;flex-wrap:wrap;gap:12px;
+}
+.q-meta{font-family:var(--display);font-size:0.8rem;font-weight:600;
+  letter-spacing:0.12em;text-transform:uppercase;color:var(--muted)}
+.score-pill{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:100px;padding:6px 16px;
+  font-family:var(--display);font-size:0.85rem;font-weight:700;
+  color:var(--accent2);
+}
+
+/* Progress */
+.prog-track{
+  width:100%;height:3px;
+  background:rgba(255,255,255,0.06);
+  border-radius:2px;margin-bottom:1.5rem;overflow:hidden;
+}
+.prog-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-radius:2px;transition:width 0.5s cubic-bezier(.4,0,.2,1);
+  width:2%;
+}
+
+/* Timer */
+.timer-container{
+  display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;
+}
+.timer-ring{position:relative;width:56px;height:56px;flex-shrink:0}
+.timer-ring svg{transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:3;stroke-linecap:round;transition:stroke 0.3s}
+.timer-bg{stroke:rgba(255,255,255,0.07)}
+.timer-fg{stroke:var(--accent);transition:stroke-dashoffset 1s linear,stroke 0.3s}
+.timer-num{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:1rem;font-weight:700;color:var(--text);
+  transition:color 0.3s;
+}
+.timer-warn .timer-fg{stroke:var(--orange)}
+.timer-warn .timer-num{color:var(--orange)}
+.timer-danger .timer-fg{stroke:var(--red)}
+.timer-danger .timer-num{color:var(--red)}
+.timer-label{font-size:0.8rem;color:var(--muted)}
+.timer-label strong{display:block;font-family:var(--display);font-size:1rem;font-weight:700;color:var(--text)}
+
+/* Question card */
+.q-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:2rem;
+  margin-bottom:1rem;
+  position:relative;overflow:hidden;
+}
+.q-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2),transparent);
+}
+.q-number{
+  font-size:0.7rem;font-family:var(--display);font-weight:700;
+  text-transform:uppercase;letter-spacing:0.15em;color:var(--accent);
+  margin-bottom:0.75rem;
+}
+.q-text{
+  font-size:1.05rem;line-height:1.65;font-weight:400;color:var(--text);
+}
+
+/* Options */
+.options{display:flex;flex-direction:column;gap:10px;margin-bottom:1rem}
+.opt{
+  display:flex;align-items:flex-start;gap:14px;
+  background:var(--surface2);
+  border:1px solid rgba(255,255,255,0.06);
+  border-radius:14px;padding:14px 16px;
+  cursor:pointer;transition:border-color 0.2s,background 0.2s,transform 0.15s;
+  text-align:left;width:100%;
+  font-family:var(--body);font-size:0.92rem;color:var(--text);line-height:1.5;
+}
+.opt:hover:not(:disabled){
+  border-color:rgba(99,179,237,0.4);
+  background:rgba(99,179,237,0.06);
+  transform:translateX(3px);
+}
+.opt-letter{
+  width:28px;height:28px;flex-shrink:0;
+  border-radius:8px;
+  background:rgba(255,255,255,0.06);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:0.8rem;font-weight:700;color:var(--muted);
+  transition:background 0.2s,color 0.2s;
+}
+.opt-text{flex:1;padding-top:4px}
+.opt.correct{border-color:var(--green)!important;background:rgba(104,211,145,0.08)!important}
+.opt.correct .opt-letter{background:var(--green);color:#0a2012}
+.opt.wrong{border-color:var(--red)!important;background:rgba(252,129,129,0.08)!important}
+.opt.wrong .opt-letter{background:var(--red);color:#2d0707}
+.opt.reveal{border-color:var(--green)!important;background:rgba(104,211,145,0.06)!important;opacity:0.8}
+.opt.reveal .opt-letter{background:rgba(104,211,145,0.4);color:#fff}
+.opt:disabled{cursor:default;transform:none!important}
+
+/* Feedback */
+.feedback-box{
+  border-radius:14px;padding:14px 16px;
+  font-size:0.88rem;line-height:1.6;display:none;margin-bottom:1rem;
+}
+.feedback-box.show{display:block;animation:slideUp 0.3s ease}
+.feedback-box.correct{background:rgba(104,211,145,0.1);border:1px solid rgba(104,211,145,0.25);color:#9ae6b4}
+.feedback-box.wrong{background:rgba(252,129,129,0.1);border:1px solid rgba(252,129,129,0.25);color:#feb2b2}
+.feedback-box.timeout{background:rgba(246,173,85,0.1);border:1px solid rgba(246,173,85,0.25);color:#fbd38d}
+.feedback-icon{font-size:1rem;margin-right:6px}
+
+/* Nav */
+.nav-row{display:flex;justify-content:flex-end}
+.next-btn{
+  font-family:var(--display);font-size:0.85rem;font-weight:700;
+  letter-spacing:0.05em;text-transform:uppercase;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#0a0f1e;border:none;
+  padding:0.75rem 2rem;border-radius:100px;
+  cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;
+  display:none;
+  box-shadow:0 0 20px rgba(99,179,237,0.2);
+}
+.next-btn:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(99,179,237,0.4)}
+
+/* RESULT SCREEN */
+#result-screen{
+  display:none;position:relative;z-index:1;
+  padding:2rem;max-width:720px;margin:0 auto;
+}
+.result-hero{text-align:center;padding:2rem 0 1.5rem}
+.result-ring{
+  width:120px;height:120px;margin:0 auto 1.25rem;position:relative;
+}
+.result-ring svg{transform:rotate(-90deg)}
+.result-pct{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  flex-direction:column;
+}
+.result-pct .big{font-family:var(--display);font-size:1.75rem;font-weight:800;color:var(--text)}
+.result-pct .sm{font-size:0.7rem;color:var(--muted)}
+.result-grade{
+  font-family:var(--display);font-size:1.5rem;font-weight:800;
+  margin-bottom:0.5rem;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.result-msg{font-size:0.9rem;color:var(--muted);margin-bottom:2rem}
+.stats-cards{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  margin-bottom:2rem;
+}
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:1.25rem;text-align:center;
+}
+.stat-card .sv{font-family:var(--display);font-size:2rem;font-weight:800}
+.stat-card .sl{font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:var(--muted);margin-top:4px}
+.sv.g{color:var(--green)}.sv.r{color:var(--red)}.sv.o{color:var(--orange)}
+
+/* Review */
+.review-heading{
+  font-family:var(--display);font-size:1rem;font-weight:700;
+  letter-spacing:0.05em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1rem;
+}
+.review-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;margin-bottom:8px;overflow:hidden;
+}
+.review-hd{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:12px 16px;cursor:pointer;gap:12px;
+  transition:background 0.15s;
+}
+.review-hd:hover{background:var(--surface2)}
+.review-hd-text{font-size:0.85rem;color:var(--text);flex:1;line-height:1.4}
+.rbadge{font-size:10px;padding:3px 10px;border-radius:100px;font-family:var(--display);font-weight:700;white-space:nowrap;letter-spacing:0.05em;text-transform:uppercase}
+.rbadge.c{background:rgba(104,211,145,0.15);color:var(--green)}
+.rbadge.w{background:rgba(252,129,129,0.15);color:var(--red)}
+.rbadge.t{background:rgba(246,173,85,0.15);color:var(--orange)}
+.review-body{
+  display:none;padding:12px 16px;font-size:0.83rem;line-height:1.6;
+  border-top:1px solid rgba(255,255,255,0.05);
+}
+.review-body.open{display:block}
+.your-a{color:var(--red);margin-bottom:4px}
+.correct-a{color:var(--green);margin-bottom:4px}
+.explain{color:var(--muted);margin-top:6px;font-style:italic}
+
+.action-row{display:flex;gap:12px;justify-content:center;margin-top:1.5rem;flex-wrap:wrap}
+.btn-restart,.btn-dl{
+  font-family:var(--display);font-size:0.85rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:0.05em;
+  padding:0.75rem 2rem;border-radius:100px;cursor:pointer;
+  transition:transform 0.2s,box-shadow 0.2s;border:none;
+}
+.btn-restart{
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  color:#0a0f1e;box-shadow:0 0 20px rgba(99,179,237,0.2);
+}
+.btn-restart:hover{transform:translateY(-2px);box-shadow:0 6px 25px rgba(99,179,237,0.4)}
+.btn-dl{
+  background:transparent;
+  border:1px solid var(--border)!important;
+  color:var(--text);
+}
+.btn-dl:hover{background:var(--surface2)}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(0.95)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+.pop{animation:pop 0.3s ease}
+
+@media(max-width:480px){
+  .stats-cards{grid-template-columns:1fr 1fr}
+  .stat-card:last-child{grid-column:span 2}
+  .q-card{padding:1.25rem}
+  .start-title{font-size:2.2rem}
+}
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="logo-badge">🌤 Geography · Chapter 1</div>
+  <h1 class="start-title">Weather &amp; <span>Climate</span> Quiz</h1>
+  <p class="start-sub">Test your knowledge on atmospheric temperature, pressure, winds, humidity, condensation and rainfall types.</p>
+  <div class="stats-row">
+    <div class="stat-chip"><span class="val">50</span><span class="lbl">Questions</span></div>
+    <div class="stat-chip"><span class="val">30s</span><span class="lbl">Per Question</span></div>
+    <div class="stat-chip"><span class="val">50</span><span class="lbl">Total Marks</span></div>
+    <div class="stat-chip"><span class="val">1</span><span class="lbl">Mark Each</span></div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">Start Quiz →</button>
+</div>
+
+<!-- QUIZ SCREEN -->
+<div id="quiz-screen">
+  <div class="quiz-header">
+    <span class="q-meta" id="q-meta">Question 1 of 50</span>
+    <span class="score-pill" id="score-pill">Score: 0 / 50</span>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="prog"></div></div>
+
+  <div class="timer-container">
+    <div class="timer-ring" id="timer-ring">
+      <svg width="56" height="56" viewBox="0 0 56 56">
+        <circle class="timer-bg" cx="28" cy="28" r="24"/>
+        <circle class="timer-fg" id="timer-arc" cx="28" cy="28" r="24"
+          stroke-dasharray="150.8" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-num" id="timer-num">30</div>
+    </div>
+    <div class="timer-label">
+      <strong id="timer-label-big">30 seconds</strong>
+      Time remaining
+    </div>
+  </div>
+
+  <div class="q-card" id="q-card">
+    <div class="q-number" id="q-number">Q 01</div>
+    <div class="q-text" id="q-text"></div>
+  </div>
+
+  <div class="options" id="options"></div>
+  <div class="feedback-box" id="feedback"></div>
+  <div class="nav-row">
+    <button class="next-btn" id="next-btn" onclick="nextQ()">
+      Next Question →
+    </button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-hero">
+    <div class="result-ring">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6" cx="60" cy="60" r="52"/>
+        <circle fill="none" stroke="url(#rg)" stroke-width="6" cx="60" cy="60" r="52"
+          stroke-linecap="round"
+          id="result-arc"
+          stroke-dasharray="326.7"
+          stroke-dashoffset="326.7"/>
+        <defs>
+          <linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#63b3ed"/>
+            <stop offset="100%" stop-color="#4fd1c5"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="result-pct">
+        <span class="big" id="r-pct">0%</span>
+        <span class="sm">score</span>
+      </div>
+    </div>
+    <div class="result-grade" id="r-grade">—</div>
+    <div class="result-msg" id="r-msg">—</div>
+  </div>
+
+  <div class="stats-cards">
+    <div class="stat-card">
+      <div class="sv g" id="r-correct">0</div>
+      <div class="sl">✓ Correct</div>
+    </div>
+    <div class="stat-card">
+      <div class="sv r" id="r-wrong">0</div>
+      <div class="sl">✗ Wrong</div>
+    </div>
+    <div class="stat-card">
+      <div class="sv o" id="r-timeout">0</div>
+      <div class="sl">⏱ Timed Out</div>
+    </div>
+  </div>
+
+  <div class="review-heading">Answer Review</div>
+  <div id="review-list"></div>
+
+  <div class="action-row">
+    <button class="btn-restart" onclick="restart()">↺ Restart Quiz</button>
+    <button class="btn-dl" onclick="printResult()">⬇ Print / Save</button>
+  </div>
+</div>
+
+<script>
+const Qs=[
+{q:"What is weather?",o:["Long-term average atmospheric conditions of a region","Short-term atmospheric conditions at a specific place and time","Seasonal patterns of rainfall across continents","The surface temperature of a region throughout the year"],a:1,exp:"Weather refers to short-term atmospheric conditions (temperature, humidity, wind, rain) at a specific place and time, which can change hour by hour."},
+{q:"Which sector depends most directly on weather forecasts for planning sowing and harvesting times?",o:["Tourism","Fishing","Agriculture","Transport"],a:2,exp:"Farmers depend on weather forecasts to plan sowing, harvesting, irrigation, and crop selection activities."},
+{q:"How does a greenhouse structure maintain warmth inside?",o:["By reflecting short-wave radiation outward","By generating heat through chemical reactions","By trapping re-radiated long-wave heat inside the glass","By increasing the concentration of oxygen"],a:2,exp:"Short-wave solar radiation enters through glass; the re-radiated long waves cannot escape, trapping heat — similar to the atmospheric greenhouse effect."},
+{q:"Which atmospheric gas is primarily responsible for the greenhouse effect?",o:["Nitrogen","Oxygen","Carbon dioxide","Argon"],a:2,exp:"Carbon dioxide and other greenhouse gases absorb and trap terrestrial long-wave radiation, keeping the earth warm enough for life."},
+{q:"What is the 'Heat Budget of the Earth'?",o:["The total solar energy received by the earth","The balance between incoming insolation and outgoing terrestrial radiation","The amount of heat stored in the world's oceans","The difference between day and night temperatures globally"],a:1,exp:"The heat budget is the balance between total insolation received and radiation returned to space, keeping earth's temperature stable over time."},
+{q:"At what time of day is the maximum temperature usually recorded?",o:["12 noon","2 pm","At sunrise","6 pm"],a:1,exp:"Maximum temperature is recorded at 2 pm because the atmosphere takes extra time to heat up after peak insolation at noon."},
+{q:"When is the minimum temperature of the day recorded?",o:["Midnight","2 am","Just before sunrise","At sunset"],a:2,exp:"Just before sunrise, the earth has lost maximum energy through terrestrial radiation all night, producing the coldest reading of the day."},
+{q:"If maximum temperature is 36°C and minimum is 28°C, what is the diurnal range of temperature?",o:["4°C","8°C","64°C","32°C"],a:1,exp:"Diurnal range = Maximum temperature – Minimum temperature = 36°C – 28°C = 8°C."},
+{q:"Using maximum 36°C and minimum 28°C, what is the daily mean temperature?",o:["28°C","36°C","32°C","8°C"],a:2,exp:"Daily mean temperature = (Maximum + Minimum) ÷ 2 = (36 + 28) ÷ 2 = 32°C."},
+{q:"Why does temperature decrease as you move from the equator to the poles?",o:["Poles are much farther from the sun in space","Earth's spherical shape causes more inclined rays, spreading energy over a larger area","Polar regions are always covered with clouds","Wind patterns carry cold air toward the poles"],a:1,exp:"Due to earth's spherical shape, solar rays hit more obliquely near the poles, spreading the same energy over a larger surface area and lowering temperatures."},
+{q:"What are lines joining places of equal temperature on a map called?",o:["Isobars","Isotherms","Contours","Isohalines"],a:1,exp:"Isotherms are lines on a weather map connecting all places that record the same temperature at the same time."},
+{q:"Why do isotherms bend noticeably near land-sea boundaries?",o:["Ocean currents physically pull them","Land and sea absorb and release heat at different rates","Mountain ranges deflect the isotherms","Prevailing wind patterns cause the bending"],a:1,exp:"Land heats and cools faster than sea. This temperature difference at the same latitude between land and ocean causes isotherms to bend at their confluence."},
+{q:"Why are isotherms nearly parallel to latitudes in the Southern Hemisphere?",o:["Southern Hemisphere has far more mountain ranges","Larger ocean area moderates temperature uniformly across latitudes","Trade winds blow more regularly in the south","Southern Hemisphere receives less intense solar radiation"],a:1,exp:"The Southern Hemisphere is predominantly ocean. Water heats and cools slowly and uniformly, keeping temperatures consistent along latitudes."},
+{q:"What is the Normal Lapse Rate of atmospheric temperature?",o:["6.4°C per 100 metres","6.4°C per kilometre","1°C per kilometre","10°C per kilometre"],a:1,exp:"The Normal Lapse Rate is the decrease in atmospheric temperature of 6.4°C for every 1 km increase in altitude."},
+{q:"Why do hill stations like Ooty and Munnar experience low temperatures despite being in tropical India?",o:["They are located very close to the sea","Higher altitude means less dense, cooler air farther from earth's radiated heat","They receive very little direct sunlight","Cold winds blow down from the Himalayan glaciers"],a:1,exp:"At higher altitudes, the atmosphere is less dense with fewer dust particles and is farther from the earth's surface radiation, causing lower temperatures."},
+{q:"Which location typically experiences the highest diurnal range of temperature?",o:["Coastal areas","Island regions","Interior continental locations","High-altitude hill stations"],a:2,exp:"Interior continental locations lack the moderating maritime influence, resulting in very high daytime temperatures and very low nighttime temperatures."},
+{q:"Why is the diurnal range of temperature generally low in Kerala?",o:["Kerala has very dense tropical forests","Kerala's coastal position allows Arabian Sea winds to moderate temperatures","Kerala is situated at a high altitude","Kerala receives extremely heavy rainfall year-round"],a:1,exp:"Kerala's coastal location means sea winds continuously moderate temperatures, reducing the difference between maximum and minimum daily temperatures."},
+{q:"At approximately what rate does atmospheric pressure decrease with altitude?",o:["1 mb per 100 metres","1 mb per 10 metres","10 mb per kilometre","1 mb per 1 kilometre"],a:1,exp:"Atmospheric pressure decreases vertically at the rate of approximately 1 millibar per 10 metres of altitude gain."},
+{q:"Why do ears feel clogged or pop when travelling to higher elevations?",o:["Reduced oxygen levels affect the inner ear mechanism","Pressure inside the ear (middle ear) is higher than the rapidly dropping outside pressure","Cold air contracts and enters the ear canal","Increased wind speed at altitude causes the sensation"],a:1,exp:"At high altitude, outside air pressure drops rapidly while the pressure inside the middle ear remains at lower-altitude levels, creating a pressure imbalance on the eardrum."},
+{q:"Why do coastal regions generally have lower atmospheric pressure than interior locations?",o:["Coastal areas are always at lower elevation","Coastal air is more humid; water vapour displaces heavier gases, making air lighter","Sea winds physically push pressure downward at coasts","Temperature is always lower at coastal locations"],a:1,exp:"Coastal air contains more water vapour from high evaporation. Humid air is lighter than dry air, reducing atmospheric pressure."},
+{q:"What is a pressure gradient in meteorology?",o:["The difference in temperature between two adjacent places","The rate of change of atmospheric pressure over a horizontal distance","The rate of change of wind speed with height","The difference in humidity levels between two locations"],a:1,exp:"Pressure gradient is the change in atmospheric pressure measured over a horizontal distance — the driving force that sets winds in motion."},
+{q:"Based on isobar patterns, where are surface winds strongest?",o:["Where isobars are widely and evenly spaced","Where isobars are closely packed together","Where isobars run parallel to the equator","Where isobars form large circular patterns"],a:1,exp:"Closely spaced isobars indicate a steep pressure gradient — a large pressure change over a short distance — which produces strong winds."},
+{q:"Why are winds generally stronger over oceans than over continents?",o:["Oceans are significantly colder than land surfaces","Ocean surfaces are smooth with no obstacles, creating very low frictional resistance","Greater atmospheric pressure exists over oceans","Ocean surfaces receive more direct solar radiation"],a:1,exp:"The smooth, obstacle-free ocean surface creates minimal friction, allowing winds to flow freely and attain much higher speeds than over rough land surfaces."},
+{q:"What are the monsoon winds blowing in a northeast direction in India during winter called?",o:["Southwest Monsoon winds","Polar Trade Winds","Northeast Monsoon winds","Northern Westerlies"],a:2,exp:"During winter, high pressure builds over northern India and winds blow from land toward the Indian Ocean as Northeast Monsoon winds — dry because they originate over land."},
+{q:"What is the Coriolis Force?",o:["Force generated by differences in atmospheric pressure","A deflective force resulting from the rotation of the earth","The gravitational force acting on air masses","The frictional force between air layers in the atmosphere"],a:1,exp:"Coriolis Force is a deflecting force caused by earth's rotation. It deflects winds to the right in the Northern Hemisphere and to the left in the Southern Hemisphere."},
+{q:"In which direction does the Coriolis Force deflect winds in the Northern Hemisphere?",o:["Towards the left of their motion","Towards the right of their motion","Vertically upward","The Coriolis Force causes no deflection"],a:1,exp:"In the Northern Hemisphere, Coriolis Force deflects moving air (and all free-moving objects) to the right of their original direction of motion."},
+{q:"Why are Trade Winds called North East Trades in the Northern Hemisphere?",o:["They blow from the equatorial region northward toward the subtropics","Coriolis Effect deflects the southward-blowing winds to the right, making them flow from the northeast","They follow the exact direction of earth's rotation","High pressure in the north drives them southward from the northeast"],a:1,exp:"Trade winds blow from Subtropical High to Equatorial Low. In the Northern Hemisphere, Coriolis deflects them rightward — they end up blowing FROM the northeast."},
+{q:"Between which pressure belts do Trade Winds blow?",o:["Equatorial Low to Polar High","Subtropical High to Equatorial Low Pressure Belt","Polar High to Sub-polar Low","Sub-polar Low to Polar High"],a:1,exp:"Trade winds blow from the Subtropical High Pressure Belts (around 30°N and 30°S) toward the Equatorial Low Pressure Belt."},
+{q:"Why are Westerlies considerably stronger in the Southern Hemisphere than in the Northern Hemisphere?",o:["The Southern Hemisphere rotates faster around the earth's axis","The region 40°S–60°S is almost entirely ocean with virtually no landmass creating friction","Southern Hemisphere has significantly higher atmospheric pressure","Cold air flowing from Antarctica constantly accelerates the Westerlies"],a:1,exp:"Between 40°S–60°S, there is almost no landmass or mountain barrier to create friction, allowing the Southern Hemisphere Westerlies to blow with great and uninterrupted force."},
+{q:"What special names are given to the Westerlies in the Southern Hemisphere?",o:["Polar Easterlies, Antarctic Trades, Furious Westerlies","Roaring Forties, Furious Fifties, Shrieking Sixties","Southern Trades, Moderate Fifties, Screaming Seventies","Temperate Westerlies, Southern Gales, Polar Winds"],a:1,exp:"Due to their extreme ferocity, Southern Hemisphere Westerlies are named Roaring Forties (40°S), Furious Fifties (50°S), and Shrieking Sixties (60°S)."},
+{q:"What causes a sea breeze to develop during the day?",o:["Sea heats faster than land, rises; cool land air moves toward the sea","Land heats faster than sea, air rises over land; cool sea air moves inland","Pressure is always permanently higher over the sea","Night-time cooling of the sea surface initiates the breeze"],a:1,exp:"During the day, land heats faster, creating low pressure. The sea remains cooler (higher pressure), and cool sea air blows inland as sea breeze."},
+{q:"When does a land breeze typically occur?",o:["During morning hours","During the afternoon","During night-time hours","At sunrise only"],a:2,exp:"At night, land cools faster than sea. Warm air rises over the sea (low pressure) and cool, dense air flows from land toward the sea — this is land breeze."},
+{q:"By what names are tropical cyclones known in different parts of the world?",o:["Blizzards, Tornadoes, and Typhoons","Hurricanes, Typhoons, and Willy Willies","Westerlies, Trade Winds, and Monsoons","Drizzles, Hailstorms, and Blizzards"],a:1,exp:"Tropical cyclones are called Hurricanes (Atlantic/Caribbean), Typhoons (Pacific), and Willy Willies (Australia/Indian Ocean), depending on their region."},
+{q:"In which direction do cyclonic winds rotate in the Northern Hemisphere?",o:["Clockwise inward","Anticlockwise inward","No fixed direction — it varies","Alternately clockwise and anticlockwise"],a:1,exp:"Due to Coriolis Force, cyclones rotate anticlockwise in the Northern Hemisphere and clockwise in the Southern Hemisphere."},
+{q:"Which type of cyclone is generally more destructive?",o:["Temperate cyclone","Tropical cyclone","Anticyclone","Polar cyclone"],a:1,exp:"Tropical cyclones, though smaller in diameter, are far more intense and destructive, with violent winds and torrential rainfall."},
+{q:"What is the primary source of water vapour that enters the atmosphere?",o:["Transpiration from plants and forests","Evaporation from oceans, seas, rivers, and lakes","Industrial combustion and domestic activities","Volcanic eruptions releasing steam"],a:1,exp:"Evaporation from large water bodies — especially oceans and seas — is the dominant source of atmospheric water vapour by far."},
+{q:"What is the value of relative humidity at the saturation level?",o:["50%","75%","100%","25%"],a:2,exp:"At saturation, the atmosphere holds the maximum possible water vapour — relative humidity equals 100% and condensation begins."},
+{q:"What is condensation in the context of the atmosphere?",o:["Conversion of liquid water into water vapour","Conversion of atmospheric water vapour into tiny liquid water droplets","Evaporation of water from soil after rain","Formation of snowflakes high in the stratosphere"],a:1,exp:"Condensation is the process by which water vapour in the atmosphere converts into liquid water droplets, forming dew, fog, mist, frost, or clouds."},
+{q:"Which of the following is a form of PRECIPITATION rather than condensation?",o:["Dew","Fog","Rain","Frost"],a:2,exp:"Rain is a form of precipitation (water falling from clouds). Condensation forms visible near the surface — dew, frost, mist, fog, and clouds."},
+{q:"Is hailstone formation exclusively a winter phenomenon?",o:["Yes, hailstones form only in winter when temperatures drop below freezing","No, hailstones can form in any season when strong convection currents are present","Yes, hailstones only occur in cold polar and temperate regions","No, hailstones only form during summer monsoon seasons"],a:1,exp:"Hailstones form when water droplets are repeatedly carried up and down by powerful updrafts in cumulonimbus clouds — this can happen in any season."},
+{q:"What type of rainfall mechanism brings heavy Southwest Monsoon rain to Kerala?",o:["Convectional rainfall from surface heating","Cyclonic rainfall from monsoon low-pressure systems","Orographic (relief) rainfall as winds rise over Western Ghats","Frontal rainfall from cold and warm air mass collision"],a:2,exp:"Moisture-laden SW monsoon winds rise over the windward slopes (Western Ghats–Kerala side), cool, condense, and produce very heavy orographic rainfall."},
+{q:"Why do the western parts of Tamil Nadu receive little rainfall during the Southwest Monsoon?",o:["They are too far from the Arabian Sea to receive moisture","They lie in the rain shadow region behind the Western Ghats","Temperatures are too high for condensation to occur there","Tamil Nadu has no mountains to cause any lifting of air"],a:1,exp:"The Western Ghats cause orographic rain on the windward (Kerala) side. Descending dry air on the leeward side (western Tamil Nadu) creates a rain shadow with little rain."},
+{q:"What is the meteorological name for afternoon rainfall common during summer?",o:["Orographic rainfall","Frontal or cyclonic rainfall","Convectional rainfall","Relief rainfall"],a:2,exp:"Intense solar heating in summer causes powerful convection — air rises rapidly, cools, condenses, and produces convectional rainfall, typically in the afternoon."},
+{q:"Why is afternoon convectional rain popularly called '4 O'Clock rains'?",o:["By law, rain can only be officially recorded at 4 pm","Convectional heating and moisture build-up peak around afternoon, causing rain near 4 pm","4 pm is when weather station readings are taken","Morning clouds always dissipate and reform exactly at 4 pm"],a:1,exp:"Maximum surface heating accumulates through the day. Convection current intensity peaks in the afternoon, typically triggering rainfall around 4 pm."},
+{q:"In which climatic region is convectional rainfall a diurnal (daily) phenomenon?",o:["Arctic and polar regions","Cool temperate regions","Equatorial regions","Hot desert regions"],a:2,exp:"In equatorial regions, the sun shines almost vertically every day, causing intense surface heating daily. This drives convection and produces rainfall nearly every afternoon."},
+{q:"What happens to air on the leeward (sheltered) side of a mountain range?",o:["It becomes increasingly moist and cool as it descends","It rises further and causes additional rainfall","It descends, warms by compression, and becomes dry","It forms thick clouds and fog on the valley floors"],a:2,exp:"Having shed its moisture as orographic rain on the windward side, air descends on the leeward slope, warms through compression, and becomes warm and dry — the rain shadow effect."},
+{q:"What is an anticyclone in meteorological terms?",o:["An intense low-pressure system with violent inward-spiralling winds","A high-pressure system from which winds spiral outward","A tropical storm that forms over the Pacific Ocean","A cold front causing widespread precipitation"],a:1,exp:"Anticyclones are high-pressure systems from which winds spiral outward — clockwise in the Northern Hemisphere and anticlockwise in the Southern Hemisphere — bringing calm, dry weather."},
+{q:"What critical role do tiny dust particles play in cloud and rain formation?",o:["They absorb moisture and prevent condensation from occurring","They act as condensation nuclei — surfaces around which cloud droplets form","They reflect incoming solar radiation and reduce temperature","They increase surface temperature and promote evaporation"],a:1,exp:"Dust particles serve as condensation nuclei (hygroscopic nuclei) that provide surfaces on which water vapour can condense to form cloud droplets and eventually precipitation."},
+{q:"Which of the following is NOT a direct factor influencing wind speed?",o:["Magnitude of the pressure gradient","Amount of frictional force on the surface","Strength of the Coriolis Force","The geographic latitude of origin of the air mass"],a:3,exp:"Wind speed is directly controlled by pressure gradient force, friction, and Coriolis Force. The latitude of origin of an air mass is not a direct wind speed determinant."},
+{q:"What primarily distinguishes temperate cyclones from tropical cyclones?",o:["Temperate cyclones are smaller, more intense, and form exclusively over water","Tropical cyclones are much larger and tend to form over land areas","Temperate cyclones are larger in diameter, less destructive, form along fronts, and can travel over land","Both types are structurally and behaviourally identical"],a:2,exp:"Temperate cyclones are larger but less devastating; they form where warm and cold air masses meet along fronts and can persist and travel over continental land areas, unlike tropical cyclones."}
+];
+
+const CIRC=150.8,RCIRC=326.7;
+let cur=0,score=0,corr=0,wrng=0,tout=0,timer=null,results=[];
+
+function startQuiz(){
+  document.getElementById('start-screen').style.display='none';
+  document.getElementById('quiz-screen').style.display='block';
+  render();
+}
+
+function render(){
+  const q=Qs[cur];
+  document.getElementById('q-meta').textContent=`Question ${cur+1} of 50`;
+  document.getElementById('score-pill').textContent=`Score: ${score} / 50`;
+  document.getElementById('prog').style.width=((cur+1)/50*100)+'%';
+  document.getElementById('q-number').textContent=`Q ${String(cur+1).padStart(2,'0')}`;
+  document.getElementById('q-text').textContent=q.q;
+  const opts=document.getElementById('options');
+  opts.innerHTML='';
+  q.o.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.innerHTML=`<span class="opt-letter">${String.fromCharCode(65+i)}</span><span class="opt-text">${o}</span>`;
+    b.onclick=()=>pick(i);
+    opts.appendChild(b);
+  });
+  const fb=document.getElementById('feedback');
+  fb.className='feedback-box';fb.innerHTML='';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('q-card').classList.add('pop');
+  setTimeout(()=>document.getElementById('q-card').classList.remove('pop'),300);
+  startTimer();
+}
+
+function startTimer(){
+  clearInterval(timer);
+  let t=30;
+  const tr=document.getElementById('timer-ring');
+  const ta=document.getElementById('timer-arc');
+  const tn=document.getElementById('timer-num');
+  const tl=document.getElementById('timer-label-big');
+  tr.className='timer-ring';
+  tn.textContent=t;tl.textContent='30 seconds';
+  ta.style.strokeDashoffset=0;
+  timer=setInterval(()=>{
+    t--;
+    tn.textContent=t;
+    tl.textContent=t+' second'+(t!==1?'s':'');
+    ta.style.strokeDashoffset=(CIRC*(30-t)/30)+'';
+    if(t<=10&&t>5){tr.className='timer-ring timer-warn'}
+    if(t<=5){tr.className='timer-ring timer-danger'}
+    if(t===0){clearInterval(timer);timeOut();}
+  },1000);
+}
+
+function pick(idx){
+  clearInterval(timer);
+  const q=Qs[cur];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  const btns=document.querySelectorAll('.opt');
+  const fb=document.getElementById('feedback');
+  if(idx===q.a){
+    btns[idx].classList.add('correct');
+    fb.className='feedback-box show correct';
+    fb.innerHTML='<span class="feedback-icon">✓</span> Correct! '+q.exp;
+    score++;corr++;
+    results.push({status:'correct',chosen:idx,correct:q.a,q:q});
+  }else{
+    btns[idx].classList.add('wrong');
+    btns[q.a].classList.add('reveal');
+    fb.className='feedback-box show wrong';
+    fb.innerHTML='<span class="feedback-icon">✗</span> Wrong. Correct: <strong>'+String.fromCharCode(65+q.a)+'.</strong> '+q.exp;
+    wrng++;
+    results.push({status:'wrong',chosen:idx,correct:q.a,q:q});
+  }
+  document.getElementById('score-pill').textContent=`Score: ${score} / 50`;
+  document.getElementById('next-btn').style.display='block';
+}
+
+function timeOut(){
+  const q=Qs[cur];
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt')[q.a].classList.add('reveal');
+  const fb=document.getElementById('feedback');
+  fb.className='feedback-box show timeout';
+  fb.innerHTML='<span class="feedback-icon">⏱</span> Time\'s up! Correct: <strong>'+String.fromCharCode(65+q.a)+'.</strong> '+q.exp;
+  tout++;
+  results.push({status:'timeout',chosen:-1,correct:q.a,q:q});
+  document.getElementById('next-btn').style.display='block';
+}
+
+function nextQ(){
+  cur++;
+  if(cur>=50){showResult();return;}
+  render();
+}
+
+function showResult(){
+  clearInterval(timer);
+  document.getElementById('quiz-screen').style.display='none';
+  document.getElementById('result-screen').style.display='block';
+  const pct=Math.round(score/50*100);
+  document.getElementById('r-pct').textContent=pct+'%';
+  document.getElementById('r-correct').textContent=corr;
+  document.getElementById('r-wrong').textContent=wrng;
+  document.getElementById('r-timeout').textContent=tout;
+  let grade,msg;
+  if(pct>=90){grade='Outstanding!';msg='Exceptional performance. You have mastered this chapter.'}
+  else if(pct>=75){grade='Very Good!';msg='Great work. A few more revisions and you\'ll be perfect.'}
+  else if(pct>=60){grade='Good';msg='Decent score. Focus on the topics you missed.'}
+  else if(pct>=40){grade='Average';msg='Keep studying. Review the chapter carefully.'}
+  else{grade='Needs Work';msg='Go back to the textbook and revise. You can do better!'}
+  document.getElementById('r-grade').textContent=grade;
+  document.getElementById('r-msg').textContent=`${score} / 50 marks · ${msg}`;
+  setTimeout(()=>{
+    const arc=document.getElementById('result-arc');
+    arc.style.transition='stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1)';
+    arc.style.strokeDashoffset=RCIRC*(1-pct/100)+'';
+  },200);
+  const rl=document.getElementById('review-list');
+  rl.innerHTML='';
+  Qs.forEach((q,i)=>{
+    const r=results[i];
+    if(!r) return;
+    const stMap={correct:['c','Correct'],wrong:['w','Wrong'],timeout:['t','Timed Out']};
+    const [cls,lbl]=stMap[r.status];
+    const div=document.createElement('div');
+    div.className='review-item';
+    const shortQ=q.q.length>65?q.q.substring(0,65)+'…':q.q;
+    div.innerHTML=`<div class="review-hd" onclick="toggleRev(${i})">
+      <span class="review-hd-text">Q${i+1}. ${shortQ}</span>
+      <span class="rbadge ${cls}">${lbl}</span>
+    </div>
+    <div class="review-body" id="rb${i}">
+      ${r.status!=='correct'?`<div class="your-a">Your answer: ${r.chosen>=0?String.fromCharCode(65+r.chosen)+'. '+q.o[r.chosen]:'(no answer — timed out)'}</div>`:''}
+      <div class="correct-a">Correct answer: ${String.fromCharCode(65+q.a)}. ${q.o[q.a]}</div>
+      <div class="explain">${q.exp}</div>
+    </div>`;
+    rl.appendChild(div);
+  });
+}
+
+function toggleRev(i){
+  const el=document.getElementById('rb'+i);
+  el.classList.toggle('open');
+}
+
+function restart(){
+  cur=0;score=0;corr=0;wrng=0;tout=0;results=[];
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('quiz-screen').style.display='block';
+  document.getElementById('result-arc').style.transition='none';
+  document.getElementById('result-arc').style.strokeDashoffset=RCIRC+'';
+  render();
+}
+
+function printResult(){
+  window.print();
+}
+</script>
+</body>
+</html>
